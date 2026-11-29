@@ -29,6 +29,7 @@ rule:ref-fallback        (V4.16.1) no same-kind working screen (they need a logi
 rule:borrow-layers       (V4.16.1) STRUCTURE comes from the reference; SURFACE (colour, marks, selected states, tags, icons) from the subject's own world.
 rule:image-as-data       (V4.16.1) pictures of what a record is (the cake ordered, the photo filed) are content and allowed on tool pages.
 rule:nav-scale           (V4.16.1) nav draws that the content cannot use (menu button, search, tall bar) are dropped before drawing.
+rule:no-ai-violet        (V4.16.1) tool pages never draw violet or magenta, and palette.py's violet warning cannot be argued away there.
 rule:final-report        (V4.16.1) the last chat message lists references, their fit, fallbacks and every deviation from the draws.
 """
 import re, argparse, hashlib, json, os, re, sys
@@ -125,7 +126,10 @@ def draw_type_corners(key, cat, S, F, R, mode="persuade", flow=False):
     sub = {"sans": {"sans": 0.7, "display_sans": 0.3} if loud else {"sans": 1}, "serif": {"serif_sans": 0.85, "all_serif": 0.15}, "mono": {"mono_accent": 1}}[cls]
     g = weighted(p["ground"], (key, "ground"))
     level = weighted(p["colour_level"], (key, "level"))
-    hue = weighted(p["hue"], (key, "hue"))
+    hues = dict(p["hue"])
+    if mode == "operate":   # V4.16.1 rule:no-ai-violet: violet and magenta are the AI-tool look; tool pages draw from the other families
+        for k in ("violet", "magenta"): hues.pop(k, None)
+    hue = weighted(hues, (key, "hue"))
     if g in ("dark", "colour") and level == "neutral": level = "accent"
     place = PLACE[("app" if mode in ("operate", "read") or flow else mode if mode == "transact" else "show")][level]
     place = place[H(key, "place") % len(place)]
@@ -291,6 +295,10 @@ def main():
         products do well: the right panes and density, real-looking content, clear states, good keyboard and empty states,
         and the type and colour drawn below. A mark is allowed only if real products of this kind use it (a label chip, a
         status dot, a progress ring, an avatar) and only in its ordinary form.
+        TOOL SURFACE TELLS (defaults.md 8; check.py measures them): no coloured bar on one edge of any block (cards, rows,
+        callouts, inputs, the selected nav item or tab); no slanted or striped colour edges (clip-path corners, skewed
+        bands, angled stripes); no gradient fills on panels or headers, no gradient text, no coloured glow shadows. Mark
+        selection and state with ground, weight, ink or a plain status chip; keep edges straight and fills flat.
         IMAGES AS DATA (rule:image-as-data): the ban is on decoration, not on pictures. A picture of what a record IS (the
         cake on an order, the photo in a library, the dish on a menu, the room in a booking, the product in stock) is
         content: show it small on rows and larger in the detail view. A picture that stands for nothing in the data
@@ -414,6 +422,7 @@ NEXT 2  colour (drawn from real {cat} sites; rule:colour-level): ground {st['gro
         tokens: python3 {HERE}/palette.py --brand <hue from the direction that fits the tone> --scene <scene> --strategy <{'|'.join(M['colour'])}>
         Use its output as CSS variables; if it prints a WARNING, change the hue or scene and run it again,
         or keep it and write the HUE source in the contract (a hue with a named source is allowed).
+        {'On a tool page the violet warning is NOT overridable by a named source (rule:no-ai-violet): change the hue.' if mode == 'operate' else ''}
         COLOUR AREA (rule:colour-area): {"no flat colour block over about a third of the first screen; colour beyond that comes from the content." if osr else "the confident ground is allowed here (persuade / experience)."}{" SHOPS (rule:shop-colour-place): no full-width flat colour band holding only a headline and a button; a band, if any, holds pictures or products. The accent colour of the primary button is not also the colour of a large block." if mode == "transact" else ""}{IMG}
 NEXT 3  faces: display {f['display']} / body {f['body']}{(' / mono ' + f['mono']) if f.get('mono') else ''} ({'Google Fonts; (FS) = Fontshare' if st.get('premium') else 'Google Fonts'}). Navigation, buttons and labels
         use the body face; the display face is for headlines and may letter the wordmark.

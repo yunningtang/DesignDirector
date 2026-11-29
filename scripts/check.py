@@ -221,10 +221,39 @@ STYLE_JS = r"""
     if (!hit) for (const pe of ['::before', '::after']) { const q = getComputedStyle(e, pe); if (!q.content || q.content === 'none' || q.position !== 'absolute') continue;
       const w = parseFloat(q.width), h = parseFloat(q.height); const bg = sat(q.backgroundColor) >= 0.3 || sat(q.borderLeftColor) >= 0.3 && parseFloat(q.borderLeftWidth) >= 2;
       if (bg && ((w > 0 && w <= 6 && h >= 0.6 * r.height) || (h > 0 && h <= 6 && w >= 0.6 * r.width && r.height > 60))) hit = true; }
+    // a hard-stopped gradient strip along one edge, or an outer offset shadow used as a bar
+    if (!hit && /linear-gradient/.test(s.backgroundImage)) { const g = s.backgroundImage;
+      const m = g.match(/linear-gradient\(([^,]*deg|to (?:left|right|top|bottom)),\s*(rgba?\([^)]*\)|#[0-9a-f]{3,8})\s+(\d+(?:\.\d+)?)px,\s*(?:transparent|rgba\([^)]*,\s*0\))/i);
+      if (m && +m[3] <= 8 && sat(m[2].startsWith('#') ? 'rgb(255,0,0)' : m[2]) >= 0.3) hit = true; }
+    if (!hit && s.boxShadow && s.boxShadow !== 'none') hit = s.boxShadow.split(/,(?![^(]*\))/).some(x => { if (/inset/.test(x)) return false;
+      const col = (x.match(/rgba?\([^)]*\)/) || [''])[0]; const n = (x.replace(/rgba?\([^)]*\)/, '').match(/-?\d+(\.\d+)?px/g) || []).map(parseFloat);
+      return n.length >= 3 && Math.abs(n[0]) >= 2 && n[1] === 0 && n[2] === 0 && sat(col) >= 0.3; });
     if (hit) bars.push(e);
   }
   const topBars = bars.filter(e => !bars.some(o => o !== e && o.contains(e)));
   if (topBars.length) out.push(`accent bar on one edge of a block (${topBars.length}; defaults.md 8, any element incl. the selected nav item): ${topBars.slice(0, 4).map(name).join(', ')}; mark selection with ground, weight or ink instead`);
+  // 1b. slanted colour edges: clip-path polygons, skewed bands, angled stripes on blocks
+  const slants = all.filter(e => { const r = e.getBoundingClientRect(); if (r.width < 24 || r.height < 12) return false; const s = getComputedStyle(e);
+    if (/polygon\(/.test(s.clipPath) && !/^polygon\((0(px|%)? 0(px|%)?,\s*100% 0(px|%)?,\s*100% 100%,\s*0(px|%)? 100%)\)$/.test(s.clipPath.replace(/\s+/g, ' '))) return true;
+    if (/skew|matrix\(/.test(s.transform) && s.transform !== 'none') { const m = s.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(Number); if (Math.abs(v[1]) > 0.02 || Math.abs(v[2]) > 0.02) if (Math.abs(v[1] + v[2]) > 0.02) return true; } else return true; }
+    if (/repeating-linear-gradient/.test(s.backgroundImage)) return true;
+    const g = s.backgroundImage.match(/linear-gradient\((\d+(?:\.\d+)?)deg[^)]*(?:\([^)]*\)[^)]*)*\)/);
+    if (g && ![0, 90, 180, 270, 360].includes(Math.round(+g[1]))) { const pos = (g[0].match(/\s(-?\d+(?:\.\d+)?)(%|px)/g) || []).map(x => x.trim());
+      for (let k = 1; k < pos.length; k++) if (pos[k] === pos[k - 1]) return true; }
+    return false; });
+  const topSl = slants.filter(e => !slants.some(o => o !== e && o.contains(e)));
+  if (topSl.length) out.push(`slanted or striped colour edges (${topSl.length}; defaults.md 8): ${topSl.slice(0, 4).map(name).join(', ')}; keep block edges straight and fills flat on tool pages`);
+  // 1c. gradient fills on panels, gradient text, coloured glows
+  const grads = all.filter(e => { const r = e.getBoundingClientRect(); if (r.width < 120 || r.height < 40 || /^(IMG|svg|CANVAS|VIDEO|BODY|HTML)$/i.test(e.tagName)) return false;
+    const g = getComputedStyle(e).backgroundImage; if (!/gradient\(/.test(g) || /url\(/.test(g)) return false; const cols = g.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) || [];
+    return new Set(cols).size >= 2 && cols.some(c => sat(c) >= 0.3); });
+  const topG = grads.filter(e => !grads.some(o => o !== e && o.contains(e)) && !bars.includes(e));
+  if (topG.length) out.push(`gradient fill on a panel or block (${topG.length}; defaults.md 8): ${topG.slice(0, 3).map(name).join(', ')}`);
+  // gradient text is already reported by the main check
+  const glow = all.filter(e => { const s = getComputedStyle(e); if (!s.boxShadow || s.boxShadow === 'none') return false;
+    return s.boxShadow.split(/,(?![^(]*\))/).some(x => { if (/inset/.test(x)) return false; const col = (x.match(/rgba?\([^)]*\)/) || [''])[0]; const n = (x.replace(/rgba?\([^)]*\)/, '').match(/-?\d+(\.\d+)?px/g) || []).map(parseFloat);
+      const a = (rgba(col) || [0,0,0,0])[3]; return n.length >= 3 && n[2] >= 12 && sat(col) >= 0.45 && a >= 0.25; }); });
+  if (glow.length) out.push(`coloured glow shadow (${glow.length}; defaults.md 8): ${glow.slice(0, 3).map(name).join(', ')}; shadows on tool pages are neutral and soft, or none`);
   // 2. small tracked caps label right above a heading
   const caps = all.filter(e => { if (/^H[1-6]$/.test(e.tagName)) return false; const t = (e.textContent || '').trim(); if (t.length < 2 || t.length > 40 || e.children.length > 1) return false;
     const s = getComputedStyle(e), fs = parseFloat(s.fontSize), ls = parseFloat(s.letterSpacing) || 0;

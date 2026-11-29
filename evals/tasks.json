@@ -353,6 +353,11 @@
    "mode": "transact",
    "type": "landing",
    "category": "jobs"
+  },
+  "71_bakery-orders": {
+   "mode": "operate",
+   "type": "app",
+   "category": "smallbiz_ops"
   }
  }
 }
