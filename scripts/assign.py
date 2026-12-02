@@ -447,7 +447,8 @@ NEXT 5  check pass, only now: read {Rt}/references/review.md and {Rt}/references
         with REAL FONTS (rule:real-fonts-in-shots: import sys; sys.path.insert(0, "{HERE}"); import fontroute; fontroute.attach(context)
         or await fontroute.attach_async(context) before page.goto; never abort font requests),
         run python3 {HERE}/check.py <index.html>, and list up to 8 fixes ordered by harm, including deletions (review.md section 2).
-        Make them in your one fix pass, then run check.py once more (script only, no new screenshots) and fix anything it still prints.
+        Fix them, then re-run check.py (and re-shoot if the look changed). Repeat check -> fix as many times as needed until
+        check.py prints nothing you can fix and the screenshots show no harm left; there is no limit on check runs (rule:check-until-clean).
         check.py also checks the default looks it can measure (accent edge bars on any block, identical card rows, dotted meta
         strings, tracked caps labels above heads); fix those like any other finding. Pages that need a server: run the app and
         pass --url http://localhost:PORT/... instead of a file. Real data from the brief (not invented): add --real-data.

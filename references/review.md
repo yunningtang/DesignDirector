@@ -1,6 +1,6 @@
 # Review (read only at the check pass) <!-- rule:checklist-at-review -->
 
-Look at your two screenshots and `check.py` output, and write down at most 8 fixes ordered by harm. Fix them in your one pass; then run `check.py` once more. <!-- rule:recheck-after-fix -->
+Look at your two screenshots and `check.py` output, and write down at most 8 fixes ordered by harm. Fix them, then run `check.py` again (and re-shoot if the look changed). Repeat until it prints nothing you can fix; there is no limit on check runs. <!-- rule:recheck-after-fix --> <!-- rule:check-until-clean -->
 
 ## 1. Drift (from your contract)
 - **COLOUR:** does the page follow the drawn colour level, hue family and placement? Is the hue inside the family? A white page with thin drawings and one accent button fails at every level. <!-- rule:colour-level -->

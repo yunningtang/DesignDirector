@@ -16,7 +16,7 @@ Current version: **V4.16.1** (V4.16's design rules plus workflow fixes: referenc
 
 ![Six brand and shop pages built from the same briefs: without the skill (top) and with Design Director V4.16 (bottom)](docs/images/overview.jpg)
 
-*Same model, same brief and the same budget (one check pass, one fix pass). Top: no skill. Bottom: Design Director V4.16. Real fonts, 1440×900 first screens.*
+*Same model, same brief and the same check loop (check, fix, repeat until clean). Top: no skill. Bottom: Design Director V4.16. Real fonts, 1440×900 first screens.*
 
 ---
 
@@ -46,7 +46,7 @@ Design Director replaces those defaults with decisions:
 
 ## Results
 
-The benchmark has 70 briefs (in `evals/`). Every page was built by the same model with the same budget (one check pass and one fix pass), with and without the skill. Screenshots use real fonts.
+The benchmark has 70 briefs (in `evals/`). Every page was built by the same model with the same check loop (check, fix, repeat until clean), with and without the skill. Screenshots use real fonts.
 
 **Baseline vs V4.16 on 28 tasks:** 20 brand, shop and experience tasks, and 8 tool, form, flow and docs tasks.
 
