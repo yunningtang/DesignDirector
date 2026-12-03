@@ -342,8 +342,8 @@ NEXT 1  direction.md step 4: three-line contract for each, score icon, atmospher
         SURFACE from the subject's own world (the business's sign, packaging, materials, its own states) and write it in
         the contract's SURFACE line, separately from STRUCTURE.
         FIT CHECK (rule:anchor-fit, rule:ref-fit), before you follow it: open it and write meta.json "ref_fit":
-        {"ref": file or URL, "page_kind": working_ui | marketing | article | obstructed | logged_out,
-         "same_user": yes/no + why, "same_task": yes/no + why, "same_data": yes/no + why}. It passes only as a working
+        {{"ref": file or URL, "page_kind": working_ui | marketing | article | obstructed | logged_out,
+         "same_user": yes/no + why, "same_task": yes/no + why, "same_data": yes/no + why}}. It passes only as a working
         screen with same_task and same_data both yes. Would a regular user of the brief's product say "yes, this is the
         same kind of product", not merely the same broad family? It FAILS when it is a marketing, pricing, checkout or docs
         page instead of the working screen; when it does a different job (a spreadsheet for a photo organiser, a code editor
