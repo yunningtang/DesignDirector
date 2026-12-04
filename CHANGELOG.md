@@ -1,3 +1,6 @@
+# Repo tidy (2026-12-04)
+- SKILL.md opens with how the skill works (the pipeline, the two ways of building, who decides what and when each file is read). README cut to results, install, use and layout, with the 70-task numbers. Removed unused `scripts/render_block.py` and `config/defaults.json` (a stale copy of references/defaults.md), the outdated `evals/criteria.md`, and five comparison images. No rule changed.
+
 # V4.16.1 (2026-11-23)
 From a user's report after building a bakery order board with V4.16: the problems were in how the layers hand over, not in single rules.
 - **Reference layer.** "Same kind" was undefined and shoot_ref.py kept whatever it captured (a Todoist template gallery, Linear's changelog, a Trello board under a pop-up). rule:ref-kind: shoot_ref.py classifies each capture as working_ui / marketing / article / obstructed / logged_out and only working_ui can anchor (refs.py also ignores non-working captures as anchors). rule:ref-fit: before following a reference, answer same_user / same_task / same_data in meta.json. rule:ref-fallback: when the real products need a login (order back offices, POS, booking books), stop searching, build from categories.md and say so. New category smallbiz_ops (orders, bookings, inventory of one small business) instead of forcing such briefs into productivity; new app kind "orders".
